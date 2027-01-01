@@ -20,7 +20,7 @@ const position = posts.findIndex(post => post.slug === frontmatter.slug);
 const previous = isPost && position > 0 ? posts[position - 1] : null;
 const next = isPost && position >= 0 ? posts[position + 1] : null;
 ---
-<Base title={`${frontmatter.metaTitle || frontmatter.title} — Sergei Nozdrenkov`} description={frontmatter.description} canonical={frontmatter.canonical} image={frontmatter.ogImage || frontmatter.featureImage} article={isPost}>
+<Base reading title={`${frontmatter.metaTitle || frontmatter.title} — Sergei Nozdrenkov`} description={frontmatter.description} canonical={frontmatter.canonical} image={frontmatter.ogImage || frontmatter.featureImage} article={isPost}>
   <div class="article-grid">
     <div class="article-column">
       <div class="article-reading">

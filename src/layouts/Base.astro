@@ -1,9 +1,10 @@
 ---
 import '../styles/global.css';
+import readingStyles from '../styles/article.css?inline';
 import ColorMode from '../components/ColorMode.astro';
 const beaconId = import.meta.env.PUBLIC_CF_BEACON;
-interface Props { title?: string; article?: boolean; description?: string; canonical?: string; image?: string; }
-const { title = 'Sergei Nozdrenkov', article = false, description = 'Writing by Sergei Nozdrenkov.', canonical, image } = Astro.props;
+interface Props { reading?: boolean; title?: string; article?: boolean; description?: string; canonical?: string; image?: string; }
+const { reading = false, title = 'Sergei Nozdrenkov', article = false, description = 'Writing by Sergei Nozdrenkov.', canonical, image } = Astro.props;
 ---
 <!doctype html>
 <html lang="en" data-mode="dark">
@@ -24,6 +25,7 @@ const { title = 'Sergei Nozdrenkov', article = false, description = 'Writing by 
         if (mode === 'dark' || mode === 'light') document.documentElement.dataset.mode = mode;
       } catch {}
     </script>
+    {reading && <style is:inline set:html={readingStyles} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

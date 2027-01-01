@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { load } from 'cheerio';
 import sharp from 'sharp';
+import { readingAssets } from './reading-assets.mjs';
 import Turndown from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 
@@ -21,7 +22,7 @@ for (const name of (await fs.readdir('src/pages')).filter(n => n.endsWith('.md')
   sources.set(`/${fm.slug}/`, fm);
 }
 const files = await walk('dist');
-const latinFont = files.find(f => /mulish-latin-wght-normal.*\.woff2$/.test(f));
+const assets = await readingAssets(files);
 const td = new Turndown({headingStyle:'atx',codeBlockStyle:'fenced'}); td.use(gfm);
 const entries = [];
 for (const file of files.filter(f=>f.endsWith('.html'))) {
@@ -56,7 +57,8 @@ for (const file of files.filter(f=>f.endsWith('.html'))) {
   }
   head.append($('<link>').attr({rel:'alternate',type:'application/rss+xml',title:'Sergei Nozdrenkov — RSS',href:absolute('/rss.xml')}));
   head.append($('<link>').attr({rel:'alternate',type:'application/feed+json',title:'Sergei Nozdrenkov — JSON Feed',href:absolute('/feed.json')}));
-  if(latinFont) head.find('meta[charset]').after($('<link>').attr({rel:'preload',as:'font',type:'font/woff2',crossorigin:'anonymous',href:'/'+path.relative('dist',latinFont)}));
+  $('style').each((_, el) => $(el).text(assets.rewrite($(el).text())));
+  head.find('meta[charset]').after($('<link>').attr({rel:'preload',as:'font',type:'font/woff2',fetchpriority:'high',crossorigin:'anonymous',href:assets.fontUrl}));
   const author={'@type':'Person','@id':absolute('/about/#person'),name:'Sergei Nozdrenkov',url:absolute('/about/')};
   const site={'@type':'WebSite','@id':absolute('/#website'),url:origin+'/',name:'Sergei Nozdrenkov',inLanguage:'en',publisher:{'@id':author['@id']}};
   const page={'@type':isPost?'BlogPosting':route==='/about/'?'AboutPage':route==='/connect/'?'ContactPage':route==='/'||route.startsWith('/tag/')||route.startsWith('/author/')?'CollectionPage':'WebPage','@id':canonical+'#page',url:canonical,[isPost?'headline':'name']:fm?.title || title,description,inLanguage:'en',isPartOf:{'@id':site['@id']},author:{'@id':author['@id']}};
@@ -107,6 +109,8 @@ for (const file of files.filter(f=>f.endsWith('.html'))) {
     wrapper.append($('<button type="button" data-load-embed hidden>Load Instagram post</button>'));
     wrapper.append(`<template>${$.html(quote)}</template>`);quote.replaceWith(wrapper);
   });
+  // Keep speculative photo downloads behind the font on constrained links.
+  $('article .kg-image-card img[loading=lazy]').attr('fetchpriority','low');
   $('video').each((i,el)=>{
     const video=$(el); if(video.find('source').attr('src')?.includes('wildflowcoral')){
       video.attr({'data-poster':'/images/embeds/coral-poster.webp',width:'832',height:'516',preload:'none','aria-label':'Rotating 3D model of a coral reef'});
