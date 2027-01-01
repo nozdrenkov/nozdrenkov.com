@@ -1,0 +1,30 @@
+<script>
+  // Keep native controls as the no-JavaScript fallback.
+  const video = [...document.querySelectorAll<HTMLVideoElement>('#article-body video')]
+    .find(video => video.querySelector('source')?.src.includes('wildflowcoral'));
+  if (video) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'coral-video';
+    video.before(wrapper);
+    wrapper.append(video);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'coral-video-toggle';
+    const update = () => {
+      button.textContent = video.paused ? '▶ Play' : 'Ⅱ Pause';
+      button.setAttribute('aria-label', video.paused ? 'Play coral video' : 'Pause coral video');
+    };
+    button.addEventListener('click', async () => {
+      if (video.paused) {
+        try { await video.play(); }
+        catch { video.controls = true; button.hidden = true; }
+      } else video.pause();
+    });
+    video.addEventListener('play', update);
+    video.addEventListener('pause', update);
+    video.addEventListener('ended', update);
+    update();
+    wrapper.append(button);
+    video.controls = false;
+  }
+</script>

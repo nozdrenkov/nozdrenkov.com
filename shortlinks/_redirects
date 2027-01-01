@@ -1,0 +1,2 @@
+# Deploy this directory ONLY to the noz.to redirect site, never to the main site.
+/* https://www.nozdrenkov.com/:splat 301

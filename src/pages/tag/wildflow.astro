@@ -1,0 +1,7 @@
+---
+import Base from '../../layouts/Base.astro';
+const posts = Object.values(import.meta.glob('../*.md', { eager: true })).map((p: any) => p.frontmatter).filter(p => p.contentType === 'post' && p.tags?.some((t: any) => t.slug === 'wildflow')).sort((a,b) => Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
+---
+<Base title="Wildflow — Sergei Nozdrenkov" description="Posts tagged Wildflow by Sergei Nozdrenkov.">
+  <section class="post-archive"><h1>Wildflow</h1><div class="archive-year"><ul>{posts.map(p => <li><time datetime={p.publishedAt}>{new Date(p.publishedAt).getUTCFullYear()}</time><a href={`/${p.slug}/`}>{p.title}</a></li>)}</ul></div></section>
+</Base>

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import type { MarkdownInstance } from 'astro';
+interface Post { title: string; slug: string; contentType: string; publishedAt: string; }
+const posts = Object.values(import.meta.glob<MarkdownInstance<Post>>('./*.md', { eager: true }))
+  .map(post => post.frontmatter)
+  .filter(post => post.contentType === 'post')
+  .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+const years = [...new Set(posts.map(post => new Date(post.publishedAt).getUTCFullYear()))];
+---
+<Base description="All posts by Sergei Nozdrenkov.">
+  <section class="post-archive" id="writing" aria-labelledby="writing-title">
+    <h1 id="writing-title">All posts</h1>
+    {years.map(year => <section class="archive-year" aria-labelledby={`year-${year}`}>
+      <h2 id={`year-${year}`}>{year}</h2>
+      <ul>
+        {posts.filter(post => new Date(post.publishedAt).getUTCFullYear() === year).map(post => <li>
+          <time datetime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</time>
+          <a href={`/${post.slug}/`}>{post.title}</a>
+        </li>)}
+      </ul>
+    </section>)}
+  </section>
+</Base>

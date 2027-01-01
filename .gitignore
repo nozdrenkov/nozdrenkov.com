@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Private exports must never enter version control
+private/
+backups/
+*ghost.export*
+
+# Keep design exports out of the blog
+/output/
+
+# Local tools, exports, drafts and credentials
+.wrangler/
+.dev.vars*
+*.pem
+*.key
+*.p12
+*.csv
+*.zip
+*.bundle
+*.sqlite*
+*.log
+drafts/
+exports/
+content.json

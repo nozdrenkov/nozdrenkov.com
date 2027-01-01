@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+import ColorMode from '../components/ColorMode.astro';
+interface Props { title?: string; article?: boolean; description?: string; canonical?: string; image?: string; }
+const { title = 'Sergei Nozdrenkov', article = false, description = 'Writing by Sergei Nozdrenkov.', canonical, image } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content={import.meta.env.PUBLIC_SITE_INDEXABLE === 'true' ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'} />
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, 'https://www.nozdrenkov.com').href} />}
+    <link rel="icon" type="image/webp" href="/images/site/brain-gray.webp" />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const mode = localStorage.getItem('blog-mode');
+        if (mode === 'dark' || mode === 'light') document.documentElement.dataset.mode = mode;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {article && <div class="reading-progress" aria-hidden="true"><div id="progress-fill"></div></div>}
+      <header class="site-header">
+        <a class="identity" href="/" aria-label="Sergei Nozdrenkov — home"><span class="site-icon" aria-hidden="true"></span></a>
+        <div class="header-actions"><nav aria-label="Main navigation"><a href="/">Blog</a><a href="/about/">About</a><a href="/connect/">Connect</a></nav><ColorMode /></div>
+      </header>
+    <div class="site-shell">
+      <main id="main"><slot /></main>
+    </div>
+  </body>
+</html>

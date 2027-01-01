@@ -1,0 +1,24 @@
+{
+  "name": "nozdrenkov-blog",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build && node scripts/finalize-build.mjs",
+    "preview": "astro preview --host 127.0.0.1",
+    "build:production": "PUBLIC_SITE_INDEXABLE=true npm run build",
+    "check:site": "node scripts/verify-site.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/mulish": "^5.3.1",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "cheerio": "^1.2.0",
+    "sharp": "^0.35.6",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
+  }
+}

@@ -1,0 +1,67 @@
+<aside class="article-contents" hidden>
+  <details class="contents-disclosure">
+    <summary><span>Contents</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+    <nav aria-label="Table of contents"><ol></ol></nav>
+  </details>
+</aside>
+<script>
+  const contents = document.querySelector<HTMLElement>('.article-contents');
+  const disclosure = contents?.querySelector('details');
+  const list = contents?.querySelector('ol');
+  const headings = [...document.querySelectorAll<HTMLElement>('#article-body h2')];
+  if (contents && disclosure && list && headings.length > 1) {
+    headings.forEach((heading, index) => {
+      if (!heading.id) heading.id = `section-${index + 1}`;
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = `#${heading.id}`;
+      link.textContent = heading.textContent;
+      item.append(link);
+      list.append(item);
+    });
+    const links = [...list.querySelectorAll('a')];
+    let scheduled = false;
+    let current = -1;
+    function updateCurrent() {
+      scheduled = false;
+      let active = -1;
+      headings.forEach((heading, index) => {
+        if (heading.getBoundingClientRect().top <= 100) active = index;
+      });
+      if (active === current) return;
+      current = active;
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    function schedule() {
+      if (!scheduled) { scheduled = true; requestAnimationFrame(updateCurrent); }
+    }
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    addEventListener('hashchange', schedule);
+    const article = document.querySelector('#article-body');
+    if (article) new ResizeObserver(schedule).observe(article);
+    document.fonts.ready.then(schedule);
+    updateCurrent();
+    // One reader preference applies to every article and viewport size.
+    const preferenceKey = 'blog-contents';
+    const wide = matchMedia('(min-width: 1320px)');
+    let preference: string | null = null;
+    try { preference = localStorage.getItem(preferenceKey); } catch {}
+    const restore = () => {
+      disclosure.open = preference === 'open' || (preference !== 'closed' && wide.matches);
+    };
+    restore();
+    wide.addEventListener('change', restore);
+    contents.hidden = false;
+    disclosure.addEventListener('toggle', () => {
+      // Applying a responsive default must not turn it into a saved choice.
+      const expected = preference === 'open' || (preference !== 'closed' && wide.matches);
+      if (disclosure.open === expected) return;
+      preference = disclosure.open ? 'open' : 'closed';
+      try { localStorage.setItem(preferenceKey, preference); } catch {}
+    });
+  }
+</script>

@@ -1,0 +1,70 @@
+---
+import Base from './Base.astro';
+import ShareArticle from '../components/ShareArticle.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import CoralVideoControls from '../components/CoralVideoControls.astro';
+import DeferredEmbeds from '../components/DeferredEmbeds.astro';
+import type { MarkdownInstance } from 'astro';
+interface Post { title: string; slug: string; contentType: string; publishedAt: string; }
+const { frontmatter } = Astro.props;
+// Keep short series suffixes and single-letter names together in headlines.
+const headline = frontmatter.title.replace(/ (\p{Lu})(?=,|$)/gu, '\u00a0$1');
+const series = headline.match(/^(.+) (\(part \d+\))$/i);
+const isPost = frontmatter.contentType !== 'page';
+const date = frontmatter.publishedAt ? new Date(frontmatter.publishedAt) : null;
+const posts = Object.values(import.meta.glob<MarkdownInstance<Post>>('../pages/*.md', { eager: true }))
+  .map(post => post.frontmatter)
+  .filter(post => post.contentType === 'post')
+  .sort((a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt));
+const position = posts.findIndex(post => post.slug === frontmatter.slug);
+const previous = isPost && position > 0 ? posts[position - 1] : null;
+const next = isPost && position >= 0 ? posts[position + 1] : null;
+---
+<Base title={`${frontmatter.metaTitle || frontmatter.title} — Sergei Nozdrenkov`} description={frontmatter.description} canonical={frontmatter.canonical} image={frontmatter.ogImage || frontmatter.featureImage} article={isPost}>
+  <div class="article-grid">
+    <div class="article-column">
+      <div class="article-reading">
+      <header class="article-header">
+        <h1>{series ? <><span class="series-name">{series[1]}</span>{' '}{series[2]}</> : headline}</h1>
+        {isPost && <div class="article-meta">
+          <div class="article-facts">
+            {date && <time datetime={date.toISOString()}>{date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time>}
+            <span aria-hidden="true">·</span><span>{frontmatter.readingTime}</span>
+          </div>
+          <ShareArticle title={frontmatter.title} slug={frontmatter.slug} />
+        </div>}
+      </header>
+      {isPost && <TableOfContents />}
+      <article class="prose" id="article-body"><slot /></article>
+      </div>
+      {isPost && <nav class="post-navigation" aria-label="More posts">
+        <div>{previous && <a href={`/${previous.slug}/`} rel="prev"><span>← Previous post</span><span class="adjacent-title">{previous.title}</span></a>}</div>
+        <a class="all-posts-link" href="/">All posts</a>
+        <div class="next-post">{next && <a href={`/${next.slug}/`} rel="next"><span>Next post →</span><span class="adjacent-title">{next.title}</span></a>}</div>
+      </nav>}
+    </div>
+  </div>
+  <CoralVideoControls />
+  <DeferredEmbeds />
+</Base>
+<script>
+  // @design.003 — progress measures the readable article, not the footer.
+  const article = document.querySelector('#article-body');
+  const fill = document.querySelector<HTMLElement>('#progress-fill');
+  let scheduled = false;
+  function update() {
+    scheduled = false;
+    if (!article || !fill) return;
+    const rect = article.getBoundingClientRect();
+    const start = rect.top + window.scrollY - 120;
+    const end = rect.bottom + window.scrollY - window.innerHeight;
+    const progress = end <= start ? (rect.bottom <= window.innerHeight ? 1 : 0) : Math.max(0, Math.min(1, (window.scrollY - start) / (end - start)));
+    fill.style.transform = `scaleX(${progress})`;
+  }
+  function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  if (article) new ResizeObserver(schedule).observe(article);
+  document.fonts.ready.then(schedule);
+  update();
+</script>
