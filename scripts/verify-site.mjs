@@ -23,6 +23,10 @@ for(const file of html){
    for(const entry of $(el).attr('srcset').split(',')) await exists(entry.trim().split(/\s+/)[0]);
  }
  for(const el of $('a[href],img[src],source[src],video[poster],link[rel=icon],link[rel=alternate],link[rel=preload]').toArray()) {const value=$(el).attr('href')||$(el).attr('src')||$(el).attr('poster');if(value&&(value.startsWith('/')||value.startsWith(origin+'/')))await exists(value);}
+ assert.equal($('footer a[href="/privacy/"]').length,1,file+' privacy');
+ assert.equal($('footer a[href="https://github.com/nozdrenkov/nozdrenkov.com/"]').length,1,file+' source');
+ if (!production || file==='dist/privacy/index.html') assert(!$.html().includes('static.cloudflareinsights.com'),file+' unexpected beacon');
+ for(const el of $('video[data-poster]').toArray()) await exists($(el).attr('data-poster'));
  const js=$('script:not([type="application/ld+json"])').map((i,e)=>$(e).text()).get().join('');const compressed=gzipSync(js).length;assert(compressed<6000,file+' JavaScript budget');budgets.push({page:path.relative('dist',file),htmlGzip:gzipSync(await fs.readFile(file)).length,jsGzip:compressed});
 }
 const sitemap=load(await fs.readFile('dist/sitemap.xml','utf8'),{xmlMode:true});const locations=sitemap('url > loc').map((i,e)=>sitemap(e).text()).get();assert.equal(locations.length,new Set(locations).size);for(const url of locations)await exists(url);assert(!locations.some(l=>l.includes('404')||l.endsWith('/posts/')));
@@ -55,6 +59,8 @@ assert(!(await fs.readFile('dist/llms.txt','utf8')).includes('/markdown/'));
 const backup=process.env.GHOST_BACKUP;
 let legacy=0;if(backup)for(const name of ['sitemap-pages.xml','sitemap-posts.xml','sitemap-tags.xml','sitemap-authors.xml']){const old=load(await fs.readFile(path.join(backup,name),'utf8'),{xmlMode:true});for(const url of old('url > loc').map((i,e)=>old(e).text()).get()){await exists(url);legacy++;}}
 const cssFiles=files.filter(f=>f.endsWith('.css'));
-const cssGzip=(await Promise.all(cssFiles.map(async f=>gzipSync(await fs.readFile(f)).length))).reduce((a,b)=>a+b,0);assert(cssGzip<6500,'CSS budget');
+const cssGzip=(await Promise.all(cssFiles.map(async f=>gzipSync(await fs.readFile(f)).length))).reduce((a,b)=>a+b,0);const inlineCSS=load(await fs.readFile('dist/index.html','utf8'))('style').text();
+const totalCSS=cssGzip+gzipSync(inlineCSS).length;
+assert(totalCSS<6500,'CSS budget');
 const font=files.find(f=>/mulish-latin-wght-normal.*\.woff2$/.test(f));const fontBytes=(await fs.stat(font)).size;assert(fontBytes<35000,'Primary font budget');
-console.log(JSON.stringify({cssGzip,fontBytes,mode:production?'production':'preview',htmlPages:html.length,sitemapPages:locations.length,rssPosts:rss('item').length,images,deferredEmbeds:embeds,legacyUrlsChecked:legacy,maxInlineJSGzip:Math.max(...budgets.map(b=>b.jsGzip)),examples:budgets.filter(b=>['index.html','wildflow-coral/index.html','dreamql/index.html'].includes(b.page))},null,2));
+console.log(JSON.stringify({cssGzip:totalCSS,fontBytes,mode:production?'production':'preview',htmlPages:html.length,sitemapPages:locations.length,rssPosts:rss('item').length,images,deferredEmbeds:embeds,legacyUrlsChecked:legacy,maxInlineJSGzip:Math.max(...budgets.map(b=>b.jsGzip)),examples:budgets.filter(b=>['index.html','wildflow-coral/index.html','dreamql/index.html'].includes(b.page))},null,2));

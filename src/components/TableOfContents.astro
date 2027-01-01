@@ -10,7 +10,8 @@
   const list = contents?.querySelector('ol');
   const headings = [...document.querySelectorAll<HTMLElement>('#article-body h2')];
   if (contents && disclosure && list && headings.length > 1) {
-    headings.forEach((heading, index) => {
+    // Astro dev skips the static postprocessor.
+    if (!list.children.length) headings.forEach((heading, index) => {
       if (!heading.id) heading.id = `section-${index + 1}`;
       const item = document.createElement('li');
       const link = document.createElement('a');

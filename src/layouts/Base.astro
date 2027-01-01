@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import ColorMode from '../components/ColorMode.astro';
+const beaconId = import.meta.env.PUBLIC_CF_BEACON;
 interface Props { title?: string; article?: boolean; description?: string; canonical?: string; image?: string; }
 const { title = 'Sergei Nozdrenkov', article = false, description = 'Writing by Sergei Nozdrenkov.', canonical, image } = Astro.props;
 ---
@@ -33,6 +34,28 @@ const { title = 'Sergei Nozdrenkov', article = false, description = 'Writing by 
       </header>
     <div class="site-shell">
       <main id="main"><slot /></main>
+      <footer class="site-footer">
+        <a href="/privacy/">Privacy</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/nozdrenkov/nozdrenkov.com/">GitHub<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </footer>
     </div>
+    {import.meta.env.PUBLIC_SITE_INDEXABLE === 'true' && beaconId && Astro.url.pathname !== '/privacy/' && (
+      <script is:inline define:vars={{ beaconId }}>
+        // Manual installation lets readers opt out before any analytics request.
+        if (location.hostname === 'www.nozdrenkov.com' && location.pathname !== '/privacy') {
+          window.addEventListener('load', () => {
+            try {
+              if (localStorage.getItem('blog-analytics') === 'off') return;
+            } catch { return; }
+            const beacon = document.createElement('script');
+            beacon.type = 'module';
+            beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+            beacon.dataset.cfBeacon = JSON.stringify({token: beaconId});
+            document.body.append(beacon);
+          }, { once: true });
+        }
+      </script>
+    )}
   </body>
 </html>

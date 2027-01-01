@@ -3,6 +3,15 @@
   const video = [...document.querySelectorAll<HTMLVideoElement>('#article-body video')]
     .find(video => video.querySelector('source')?.src.includes('wildflowcoral'));
   if (video) {
+    const poster = video.dataset.poster;
+    if (poster && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        if (video.paused) video.poster = poster;
+      }, { rootMargin: '600px' });
+      observer.observe(video);
+    } else if (poster) video.poster = poster;
     const wrapper = document.createElement('div');
     wrapper.className = 'coral-video';
     video.before(wrapper);

@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Privacy — Sergei Nozdrenkov" description="How this site measures readership and how to turn analytics off.">
+  <section class="article-grid privacy">
+    <header class="article-header"><h1>Privacy</h1></header>
+    <div class="prose">
+      <p>I use <a href="https://developers.cloudflare.com/web-analytics/about/">Cloudflare Web Analytics</a> to see which posts people read and how fast pages load. It doesn’t use cookies. I use these statistics to improve the site.</p>
+      <label hidden><input type="checkbox" id="analytics" aria-describedby="hint" />Allow analytics in this browser</label>
+      <p id="hint" role="status"></p>
+      <noscript>Analytics is off because JavaScript is disabled.</noscript>
+      <h2>What your browser remembers</h2>
+      <p>This site saves your theme, contents menu and analytics preferences locally. Clearing site data resets them to their defaults, including analytics on.</p>
+      <p>If you load a YouTube or Instagram embed, your browser connects to that provider, which may use cookies.</p>
+      <p>Questions? <a href="/connect/">Get in touch</a>.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .privacy { max-width:650px; }
+  label { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; font-weight:600; }
+  input { width:21px; height:21px; accent-color:var(--accent); margin:0; }
+  #hint { font-size:16px; color:var(--muted); margin-top:8px; }
+</style>
+<script>
+  const box = document.querySelector<HTMLInputElement>('#analytics')!;
+  const hint = document.querySelector('#hint')!;
+  function sync(save = false) {
+    try {
+      if (save) localStorage.setItem('blog-analytics', box.checked ? 'on' : 'off');
+      box.checked = localStorage.getItem('blog-analytics') !== 'off';
+      hint.textContent = box.checked
+        ? 'Turn this off to exclude future visits. Your choice stays in this browser.'
+        : 'Analytics is off for future visits in this browser.';
+    } catch {
+      box.disabled = true;
+      hint.textContent = 'Your browser blocked access to site preferences. Your choice could not be saved.';
+    }
+  }
+  sync();
+  box.parentElement!.hidden = false;
+  box.addEventListener('change', () => sync(true));
+  window.addEventListener('pageshow', () => sync());
+  window.addEventListener('storage', () => sync());
+</script>

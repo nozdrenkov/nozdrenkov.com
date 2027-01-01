@@ -16,3 +16,4 @@ Keep IDs stable. Record the reason for each choice and use `fork:` for alternati
 | D010 | Use a collapsible contents list, instant navigation and locally saved theme and contents preferences. | fork: fixed sidebar |
 | D011 | Share short links through noz.to while search results use the canonical article URL. | fork: share canonical links directly |
 | D012 | Serve Markdown at the article slug with a .md extension. | fork: separate Markdown directory |
+| D013 | Link to Privacy and the public source repository in the footer. Load Cloudflare Web Analytics manually after page load on www only, respecting the local opt-out before any request. Set PUBLIC_CF_BEACON in the production build environment. | fork: automatic injection, which bypasses the local preference |

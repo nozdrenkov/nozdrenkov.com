@@ -1,8 +1,11 @@
 @import '@fontsource-variable/mulish/index.css';
 
 /* @design.004 — chosen Mulish typography and shared reading layout. */
+/* Match Mulish line wrapping while the local font downloads. */
+@font-face { font-family:'Mulish Fallback'; src:local('Arial'),local('Roboto'); size-adjust:102%; }
+@font-face { font-family:'Mulish Fallback'; src:local('Arial Bold'),local('Roboto Bold'); font-weight:600 900; size-adjust:102%; }
 :root {
-  font-family: 'Mulish Variable', sans-serif;
+  font-family: 'Mulish Variable', 'Mulish Fallback', sans-serif;
   font-synthesis: none;
   color-scheme: light;
   --paper: #fff;
@@ -114,7 +117,7 @@ a:hover { color: var(--accent); }
   .prose th,.prose td { padding: 10px; }
 }
 
-.article-meta { display:flex; align-items:center; flex-wrap:wrap; gap:0 12px; font-size:16px; line-height:1.5; color:var(--muted); margin-bottom:4px; }
+.article-meta { min-height:44px; display:flex; align-items:center; flex-wrap:wrap; gap:0 12px; font-size:16px; line-height:1.5; color:var(--muted); margin-bottom:4px; }
 .article-facts { display:flex; align-items:center; gap:12px; }
 .article-header { display:flex; flex-direction:column; }
 .series-name { display:inline-block; max-width:100%; }
@@ -256,3 +259,7 @@ a:hover { color: var(--accent); }
   .share-button [data-share-label] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .share-button svg { width:22px; height:22px; }
 }
+
+.site-footer { display:flex; justify-content:center; align-items:center; gap:14px; color:var(--muted); font-size:16px; margin-top:32px; }
+.site-footer a { display:inline-flex; align-items:center; min-height:44px; gap:5px; }
+.site-footer span { opacity:.65; }

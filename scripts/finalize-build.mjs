@@ -56,7 +56,7 @@ for (const file of files.filter(f=>f.endsWith('.html'))) {
   }
   head.append($('<link>').attr({rel:'alternate',type:'application/rss+xml',title:'Sergei Nozdrenkov — RSS',href:absolute('/rss.xml')}));
   head.append($('<link>').attr({rel:'alternate',type:'application/feed+json',title:'Sergei Nozdrenkov — JSON Feed',href:absolute('/feed.json')}));
-  if(latinFont) head.append($('<link>').attr({rel:'preload',as:'font',type:'font/woff2',crossorigin:'anonymous',href:'/'+path.relative('dist',latinFont)}));
+  if(latinFont) head.find('meta[charset]').after($('<link>').attr({rel:'preload',as:'font',type:'font/woff2',crossorigin:'anonymous',href:'/'+path.relative('dist',latinFont)}));
   const author={'@type':'Person','@id':absolute('/about/#person'),name:'Sergei Nozdrenkov',url:absolute('/about/')};
   const site={'@type':'WebSite','@id':absolute('/#website'),url:origin+'/',name:'Sergei Nozdrenkov',inLanguage:'en',publisher:{'@id':author['@id']}};
   const page={'@type':isPost?'BlogPosting':route==='/about/'?'AboutPage':route==='/connect/'?'ContactPage':route==='/'||route.startsWith('/tag/')||route.startsWith('/author/')?'CollectionPage':'WebPage','@id':canonical+'#page',url:canonical,[isPost?'headline':'name']:fm?.title || title,description,inLanguage:'en',isPartOf:{'@id':site['@id']},author:{'@id':author['@id']}};
@@ -68,6 +68,18 @@ for (const file of files.filter(f=>f.endsWith('.html'))) {
   const lead=$('#article-body').children().slice(0,3).find('img').first();
   if(lead.length)lead.attr('loading','eager').attr('fetchpriority','high');
   const body=$('#article-body');
+  // Include the contents before first paint, even without JavaScript.
+  const headings=body.find('h2');
+  const contents=$('.article-contents');
+  if(contents.length && headings.length>1) {
+    contents.removeAttr('hidden');
+    const list=contents.find('ol');
+    headings.each((i,el)=>{
+      const id=$(el).attr('id') || 'section-'+(i+1);
+      $(el).attr('id',id);
+      list.append($('<li>').append($('<a>').attr('href','#'+id).text($(el).text())));
+    });
+  }
   if(fm) {
     const clean=load(body.html() || '',null,false);
     clean('script,style').remove();
@@ -97,7 +109,7 @@ for (const file of files.filter(f=>f.endsWith('.html'))) {
   });
   $('video').each((i,el)=>{
     const video=$(el); if(video.find('source').attr('src')?.includes('wildflowcoral')){
-      video.attr({poster:'/images/embeds/coral-poster.webp',width:'832',height:'516',preload:'none','aria-label':'Rotating 3D model of a coral reef'});
+      video.attr({'data-poster':'/images/embeds/coral-poster.webp',width:'832',height:'516',preload:'none','aria-label':'Rotating 3D model of a coral reef'});
     }
   });
   await fs.writeFile(file,$.html());
